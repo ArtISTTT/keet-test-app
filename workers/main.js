@@ -89,7 +89,7 @@ pipe.on('data', async (data) => {
     let result
 
     switch (type) {
-      case 'list':
+      case 'list': {
         const entries = []
         for await (const entry of autopass.list()) {
           entries.push(entry)
@@ -97,14 +97,17 @@ pipe.on('data', async (data) => {
         result = entries
 
         break
-      case 'add':
+      }
+      case 'add': {
         result = await autopass.add(payload.key, payload.value)
 
         break
-      case 'remove':
+      }
+      case 'remove': {
         result = await autopass.remove(payload.key)
 
         break
+      }
       default:
         throw new Error('Unknown request type: ' + type)
     }
