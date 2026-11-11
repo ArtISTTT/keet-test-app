@@ -32,6 +32,8 @@ const pear = new PearRuntime({ ...updaterConfig, swarm, store })
 
 pear.updater.on('error', (err) => pipe.write('updater-error ' + err.message))
 
+const send = (message) => pipe.write(JSON.stringify(message))
+
 if (updaterConfig.updates !== false) {
   swarm.on('connection', (connection) => store.replicate(connection))
   swarm.join(pear.updater.drive.core.discoveryKey, {
@@ -73,7 +75,7 @@ pipe.on('data', async (data) => {
   }
 
   let parsedMessage
-  
+
   try {
     parsedMessage = JSON.parse(message)
   } catch (err) {
@@ -81,39 +83,35 @@ pipe.on('data', async (data) => {
     return
   }
 
-  const {
-    type, 
-    id,
-    payload
-  } = parsedMessage;
-  
-  if (type === 'list') {
-    try {
-      const entries = []
-      for await (const entry of autopass.list()) {
-        entries.push(entry)
-      }
-      const parsedData = JSON.stringify({ id, ok: true, result: entries })
-      pipe.write(parsedData)
-    } catch (error) {
-      pipe.write(JSON.stringify({ id, ok: false, error: error.message }))
+  const { type, id, payload } = parsedMessage
+
+  try {
+    let result
+
+    switch (type) {
+      case 'list':
+        const entries = []
+        for await (const entry of autopass.list()) {
+          entries.push(entry)
+        }
+        result = entries
+
+        break
+      case 'add':
+        result = await autopass.add(payload.key, payload.value)
+
+        break
+      case 'remove':
+        result = await autopass.remove(payload.key)
+
+        break
+      default:
+        throw new Error('Unknown request type: ' + type)
     }
-  } else if (type === 'add') {
-    try {
-      const data = await autopass.add(payload.key, payload.value)
-      pipe.write(JSON.stringify({ id, ok: true, result: data }))
-    } catch (error) {
-      pipe.write(JSON.stringify({ id, ok: false, error: error.message }))
-    }
-  } else if (type === 'remove') {
-    try {
-      const data = await autopass.remove(payload.key)
-      pipe.write(JSON.stringify({ id, ok: true, result: data }))
-    } catch (error) {
-      pipe.write(JSON.stringify({ id, ok: false, error: error.message }))
-    }
-  } else {
-    pipe.write(JSON.stringify({ type: 'unknown-message', message }))
+
+    send({ id, ok: true, result })
+  } catch (error) {
+    send({ id, ok: false, error: error.message })
   }
 })
 
@@ -122,12 +120,12 @@ async function startAutopass() {
     await autopass.ready()
 
     autopass.on('update', () => {
-      pipe.write(JSON.stringify({ type: 'update' }))
+      send({ type: 'update' })
     })
 
-    pipe.write(JSON.stringify({ type: 'ready' }))
+    send({ type: 'ready' })
   } catch (err) {
-    pipe.write(JSON.stringify({ type: 'error', error: err.message }))
+    send({ type: 'error', error: err.message })
   }
 }
 
