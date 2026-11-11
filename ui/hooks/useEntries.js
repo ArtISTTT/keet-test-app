@@ -7,16 +7,16 @@ export const useEntries = () => {
 
   const load = async () => {
     try {
-      let list = await request('list')
+      const items = await request('list')
+      const list = []
 
-      list = list.map((item) => {
-        const { key, value } = item
-
-        return {
-          key,
-          ...JSON.parse(value)
+      for (const { key, value } of items) {
+        try {
+          list.push({ key, ...JSON.parse(value) })
+        } catch (error) {
+          console.error('Skipping broken entry', key, error)
         }
-      })
+      }
 
       setEntries(list.sort((a, b) => b.createdAt - a.createdAt))
       setStatus('ready')
