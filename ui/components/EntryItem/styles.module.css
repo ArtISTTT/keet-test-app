@@ -53,3 +53,19 @@
 .danger:hover {
   color: var(--color-danger);
 }
+
+.bar {
+  height: 3px;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  transition: width 1s linear;
+}
+
+.urgent .expires {
+  color: var(--color-danger);
+}
+
+.urgent .bar {
+  background: var(--color-danger);
+}

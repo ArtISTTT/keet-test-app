@@ -1,44 +1,28 @@
-import { useEffect, useRef, useState } from 'react'
-import { timeAgo } from '../../utils/date.js'
+import { timeAgo, timeLeft } from '../../utils/date.js'
+import { useCopy } from './hooks/useCopy.js'
+import { useExpiry } from './hooks/useExpiry.js'
 import styles from './styles.module.css'
 
-const COPY_LABELS = { init: 'Copy', copied: 'Copied', failed: 'Failed' }
-
 export const EntryItem = ({ entry, now, onRemove }) => {
-  const [copyState, setCopyState] = useState('init')
-  const timer = useRef(null)
-
-  useEffect(() => {
-    return () => clearTimeout(timer.current)
-  }, [])
-
-  const onCopy = async () => {
-    let result = 'copied'
-
-    try {
-      await navigator.clipboard.writeText(entry.text)
-    } catch (error) {
-      console.error(error)
-      result = 'failed'
-    }
-
-    setCopyState(result)
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => setCopyState('init'), 1500)
-  }
+  const { copy, label } = useCopy(entry.text)
+  const { expires, left, urgent, percent } = useExpiry(entry, now)
 
   return (
-    <li className={styles.item}>
+    <li className={`${styles.item} ${urgent ? styles.urgent : ''}`}>
       <p className={styles.text}>{entry.text}</p>
       <div className={styles.footer}>
-        <span className={styles.time}>{timeAgo(entry.createdAt, now)}</span>
-        <button className={styles.action} onClick={onCopy}>
-          {COPY_LABELS[copyState]}
+        <span className={styles.time}>
+          {timeAgo(entry.createdAt, now)}
+          {expires && <span className={styles.expires}> · expires in {timeLeft(left)}</span>}
+        </span>
+        <button className={styles.action} onClick={copy}>
+          {label}
         </button>
         <button className={`${styles.action} ${styles.danger}`} onClick={() => onRemove(entry.key)}>
           Delete
         </button>
       </div>
+      {expires && <div className={styles.bar} style={{ width: `${percent}%` }} />}
     </li>
   )
 }

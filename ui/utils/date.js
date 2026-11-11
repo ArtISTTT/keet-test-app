@@ -11,3 +11,13 @@ export const timeAgo = (timestamp, now = Date.now()) => {
 
   return new Date(timestamp).toLocaleDateString()
 }
+
+export const timeLeft = (ms) => {
+  const seconds = Math.ceil(ms / 1000)
+  if (seconds < 60) return `${seconds}s`
+
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `${minutes} min`
+
+  return `${Math.floor(minutes / 60)} h`
+}

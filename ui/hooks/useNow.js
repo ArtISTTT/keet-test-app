@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 
-export const useNow = () => {
+export const useNow = (interval = 30000) => {
   const [now, setNow] = useState(Date.now())
 
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 30000)
+    const id = setInterval(() => setNow(Date.now()), interval)
     return () => clearInterval(id)
-  }, [])
+  }, [interval])
 
   return now
 }

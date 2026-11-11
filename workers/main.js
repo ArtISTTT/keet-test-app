@@ -86,7 +86,10 @@ pipe.on('data', async (data) => {
   const { type, id, payload } = parsedMessage
 
   try {
+    await autopass.ready()
     let result
+
+    await autopass.ready()
 
     switch (type) {
       case 'list': {

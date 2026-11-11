@@ -26,10 +26,12 @@ export const useEntries = () => {
     }
   }
 
-  const add = async (text) => {
+  const add = async (text, ttl) => {
+    const expiresAt = ttl ? Date.now() + ttl : null
+
     await request('add', {
       key: crypto.randomUUID(),
-      value: JSON.stringify({ text, createdAt: Date.now() })
+      value: JSON.stringify({ text, createdAt: Date.now(), expiresAt })
     })
   }
 
@@ -47,6 +49,23 @@ export const useEntries = () => {
 
     return unsubscribe
   }, [])
+
+  useEffect(() => {
+    const expiring = entries.filter((entry) => entry.expiresAt)
+    if (expiring.length === 0) return
+
+    const nearest = Math.min(...expiring.map((entry) => entry.expiresAt))
+
+    const id = setTimeout(() => {
+      const now = Date.now()
+
+      for (const entry of expiring) {
+        if (entry.expiresAt <= now) remove(entry.key).catch(console.error)
+      }
+    }, nearest - Date.now())
+
+    return () => clearTimeout(id)
+  }, [entries])
 
   return { entries, status, load, add, remove }
 }
