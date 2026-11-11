@@ -1,11 +1,11 @@
 {
-  "name": "hello-pear-electron",
-  "productName": "HelloPear",
+  "name": "artem-keet-test-app",
+  "productName": "ArtemKeetTestApp",
   "version": "1.0.0",
   "upgrade": "pear://jj7138tsq3q9zqxoubqw1cjoktnanzdrxwtgrkrrmrfqbe96puoo",
-  "description": "",
-  "license": "",
-  "author": "",
+  "description": "Artem Keet Test App",
+  "license": "UNLICENSED",
+  "author": "Artem Gazukin",
   "type": "commonjs",
   "main": "electron/main.js",
   "private": true,
@@ -23,7 +23,9 @@
     "postinstall:mac": "npm run postinstall:all && npm run install:macos-alias && npm run install:fs-xattr",
     "install:electron": "node node_modules/electron/install.js",
     "install:macos-alias": "cd node_modules/macos-alias && node-gyp rebuild",
-    "install:fs-xattr": "cd node_modules/fs-xattr && node-gyp rebuild"
+    "install:fs-xattr": "cd node_modules/fs-xattr && node-gyp rebuild",
+    "dev": "vite",
+    "build:ui": "vite build"
   },
   "dependencies": {
     "autopass": "^3.4.1",
