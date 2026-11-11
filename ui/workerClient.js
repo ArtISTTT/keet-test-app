@@ -4,6 +4,8 @@ const workers = {
 
 const decoder = new TextDecoder('utf-8')
 
+const REQUEST_TIMEOUT = 10000
+
 let nextId = 1
 const pending = new Map()
 const listeners = new Set()
@@ -12,6 +14,11 @@ export function request(type, payload) {
   return new Promise((resolve, reject) => {
     const id = nextId++
     pending.set(id, { resolve, reject })
+
+    setTimeout(() => {
+      if (!pending.delete(id)) return
+      reject(new Error(`Request "${type}" timed out`))
+    }, REQUEST_TIMEOUT)
     window.bridge.writeWorkerIPC(workers.main, JSON.stringify({ id, type, payload }))
   })
 }

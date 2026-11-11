@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { timeAgo } from '../../utils/date.js'
 import styles from './styles.module.css'
 
-const COPY_LABELS = { idle: 'Copy', copied: 'Copied', failed: 'Failed' }
+const COPY_LABELS = { init: 'Copy', copied: 'Copied', failed: 'Failed' }
 
 export const EntryItem = ({ entry, now, onRemove }) => {
-  const [copyState, setCopyState] = useState('idle')
+  const [copyState, setCopyState] = useState('init')
   const timer = useRef(null)
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export const EntryItem = ({ entry, now, onRemove }) => {
 
     setCopyState(result)
     clearTimeout(timer.current)
-    timer.current = setTimeout(() => setCopyState('idle'), 1500)
+    timer.current = setTimeout(() => setCopyState('init'), 1500)
   }
 
   return (

@@ -3,6 +3,7 @@ import styles from './styles.module.css'
 
 export const EntryForm = ({ onAdd }) => {
   const [text, setText] = useState('')
+  const [error, setError] = useState('')
 
   const onSubmit = async (event) => {
     event.preventDefault()
@@ -10,22 +11,31 @@ export const EntryForm = ({ onAdd }) => {
     const value = text.trim()
     if (!value) return
 
-    await onAdd(value)
-    setText('')
+    try {
+      await onAdd(value)
+      setText('')
+      setError('')
+    } catch (error) {
+      console.error(error)
+      setError('Failed to add entry')
+    }
   }
 
   return (
-    <form className={styles.form} onSubmit={onSubmit}>
-      <input
-        className={styles.input}
-        value={text}
-        placeholder='New entry'
-        aria-label='New entry'
-        onChange={(event) => setText(event.target.value)}
-      />
-      <button className={styles.button} type='submit'>
-        Add
-      </button>
+    <form onSubmit={onSubmit}>
+      <div className={styles.row}>
+        <input
+          className={styles.input}
+          value={text}
+          placeholder='New entry'
+          aria-label='New entry'
+          onChange={(event) => setText(event.target.value)}
+        />
+        <button className={styles.button} type='submit'>
+          Add
+        </button>
+      </div>
+      {error && <p className={styles.error}>{error}</p>}
     </form>
   )
 }
