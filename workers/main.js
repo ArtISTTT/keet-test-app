@@ -89,8 +89,6 @@ pipe.on('data', async (data) => {
     await autopass.ready()
     let result
 
-    await autopass.ready()
-
     switch (type) {
       case 'list': {
         const entries = []
