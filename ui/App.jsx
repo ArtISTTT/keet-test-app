@@ -1,12 +1,7 @@
-import { useEffect } from 'react'
-import { connect, request } from './workerClient.js'
+import { useEntries } from './hooks/useEntries.js'
 
 export const App = () => {
-  useEffect(() => {
-    const disconnect = connect()
-    request('list').then(console.log)
-    return disconnect
-  }, [])
+  const { entries, status, load, add, remove } = useEntries()
 
   return (
     <div className='app'>

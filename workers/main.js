@@ -92,7 +92,7 @@ pipe.on('data', async (data) => {
       case 'list': {
         const entries = []
         for await (const entry of autopass.list()) {
-          entries.push(entry)
+          entries.push({ key: entry.key, value: entry.value })
         }
         result = entries
 

@@ -1,12 +1,20 @@
-export const workers = {
+const workers = {
   main: '/workers/main.js'
 }
 
-export const decoder = new TextDecoder('utf-8')
+const decoder = new TextDecoder('utf-8')
 
 let nextId = 1
 const pending = new Map()
 const listeners = new Set()
+
+export function request(type, payload) {
+  return new Promise((resolve, reject) => {
+    const id = nextId++
+    pending.set(id, { resolve, reject })
+    window.bridge.writeWorkerIPC(workers.main, JSON.stringify({ id, type, payload }))
+  })
+}
 
 function handleMessage(data) {
   const decoded = decoder.decode(data)
@@ -43,14 +51,6 @@ export function connect() {
   window.bridge.startWorker(workers.main)
 
   return window.bridge.onWorkerIPC(workers.main, handleMessage)
-}
-
-export function request(type, payload) {
-  return new Promise((resolve, reject) => {
-    const id = nextId++
-    pending.set(id, { resolve, reject })
-    window.bridge.writeWorkerIPC(workers.main, JSON.stringify({ id, type, payload }))
-  })
 }
 
 export function subscribe(listener) {
