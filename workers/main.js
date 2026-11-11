@@ -57,29 +57,77 @@ goodbye(async () => {
   await autopass.close()
 })
 
-
 pipe.on('data', async (data) => {
   const message = data.toString()
-  if (message !== 'pear:applyUpdate') {
+
+  if (message === 'pear:applyUpdate') {
+    try {
+      await pear.ready()
+      await pear.updater.applyUpdate()
+      pipe.write('pear:updateApplied')
+    } catch (err) {
+      pipe.write('pear:updateFailed ' + err.message)
+    }
+
+    return
+  }
+
+  let parsedMessage
+  
+  try {
+    parsedMessage = JSON.parse(message)
+  } catch (err) {
     pipe.write('unknown-message ' + message)
     return
   }
 
-  try {
-    await pear.ready()
-    await pear.updater.applyUpdate()
-    pipe.write('pear:updateApplied')
-  } catch (err) {
-    pipe.write('pear:updateFailed ' + err.message)
+  const {
+    type, 
+    id,
+    payload
+  } = parsedMessage;
+  
+  if (type === 'list') {
+    try {
+      const entries = []
+      for await (const entry of autopass.list()) {
+        entries.push(entry)
+      }
+      const parsedData = JSON.stringify({ id, ok: true, result: entries })
+      pipe.write(parsedData)
+    } catch (error) {
+      pipe.write(JSON.stringify({ id, ok: false, error: error.message }))
+    }
+  } else if (type === 'add') {
+    try {
+      const data = await autopass.add(payload.key, payload.value)
+      pipe.write(JSON.stringify({ id, ok: true, result: data }))
+    } catch (error) {
+      pipe.write(JSON.stringify({ id, ok: false, error: error.message }))
+    }
+  } else if (type === 'remove') {
+    try {
+      const data = await autopass.remove(payload.key)
+      pipe.write(JSON.stringify({ id, ok: true, result: data }))
+    } catch (error) {
+      pipe.write(JSON.stringify({ id, ok: false, error: error.message }))
+    }
+  } else {
+    pipe.write(JSON.stringify({ type: 'unknown-message', message }))
   }
 })
 
 async function startAutopass() {
   try {
     await autopass.ready()
-    pipe.write('autopass ready')
+
+    autopass.on('update', () => {
+      pipe.write(JSON.stringify({ type: 'update' }))
+    })
+
+    pipe.write(JSON.stringify({ type: 'ready' }))
   } catch (err) {
-    pipe.write('autopass error ' + err.message)
+    pipe.write(JSON.stringify({ type: 'error', error: err.message }))
   }
 }
 
